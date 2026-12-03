@@ -11,6 +11,7 @@ import 'screens/set_up_mshrf/setup_mshrf_screen.dart';
 
 import 'features/ai_agent/ai_agent_page.dart';
 import 'features/challenge_brief/challenge_brief_page.dart';
+import 'features/featured_product/featured_product_page.dart';
 import 'widgets/my_app_bar.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -67,6 +68,18 @@ class HomeScreen extends StatelessWidget {
             mainAxisSpacing: 16,
             childAspectRatio: 1,
             children: [
+              // ==============================================
+              // المنتج المميز — Web Summit Qatar 2027
+              // ==============================================
+              _menuCard(
+                context,
+                title: 'Featured Product',
+                icon: Icons.emoji_events,
+                color: const Color(0xFF9A6700),
+                badge: 'Web Summit Qatar 2027',
+                page: const FeaturedProductPage(),
+              ),
+
               // ==============================================
               // التهيئة
               // ==============================================
@@ -219,6 +232,7 @@ class HomeScreen extends StatelessWidget {
     required IconData icon,
     required Color color,
     required Widget page,
+    String? badge,
   }) {
     return Card(
       elevation: 3,
@@ -263,6 +277,31 @@ class HomeScreen extends StatelessWidget {
                   color: color.withValues(alpha: 0.92),
                 ),
               ),
+              if (badge != null && badge.trim().isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    badge,
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
