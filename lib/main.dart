@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'screens/login_screen.dart';
+import 'screens/landing_page.dart';
 import 'screens/splash_screen.dart';
 import 'services/app_bootstrap.dart';
 
@@ -20,10 +20,10 @@ import 'services/app_bootstrap.dart';
 // الآن:
 //   1) runApp فورًا — أول إطار يُرسم بأسرع ما يمكن.
 //   2) التهيئة تجري في الخلفية (AppBootstrap.start).
-//   3) شاشة الدخول تظهر مباشرة، وزر الدخول يُفعَّل حين تجهز Firebase.
+//   3) صفحة الهبوط العامة تظهر مباشرة على الويب دون انتظار التهيئة.
 //
-// الويب يفتح دائمًا على تسجيل الدخول (لا شاشة انتقال)، والجوال
-// يبقى على SplashScreen الذي يفحص الجلسة المحفوظة.
+// الجوال يبقى على SplashScreen الذي يفحص الجلسة المحفوظة،
+// ويعرض صفحة الهبوط عند عدم وجود جلسة.
 // ============================================================
 
 Future<void> main() async {
@@ -93,12 +93,12 @@ class MyWaterApp extends StatelessWidget {
       // البداية
       // =========================================================
       //
-      // الويب: شاشة الدخول مباشرة — بلا شاشة انتقال وبلا انتظار.
-      // الجوال: SplashScreen يقرر بين الرئيسية وتسجيل الدخول.
+      // الويب: صفحة تعريفية عامة قبل تسجيل الدخول.
+      // الجوال: SplashScreen يحافظ على الجلسة أو يعرض الصفحة العامة.
       // =========================================================
 
       home: kIsWeb
-          ? const LoginScreen()
+          ? const LandingPage()
           : const SplashScreen(),
     );
   }
