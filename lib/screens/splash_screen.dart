@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/app_bootstrap.dart';
 import '../services/sign_in_result.dart';
+import 'landing_page.dart';
 import 'login_screen.dart';
 
 // كل ما يحتاج Firestore يُنزَّل عند الحاجة فقط (تحميل مؤجَّل)،
@@ -45,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!AppBootstrap.isReady) {
       message('Could not reach Firebase');
 
-      goToLogin();
+      goToLanding();
 
       return;
     }
@@ -82,7 +83,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // ==========================================================
 
     if (user == null) {
-      goToLogin();
+      goToLanding();
       return;
     }
 
@@ -183,6 +184,14 @@ class _SplashScreenState extends State<SplashScreen> {
   // ============================================================
   // الذهاب إلى تسجيل الدخول
   // ============================================================
+
+  void goToLanding() {
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LandingPage()),
+    );
+  }
 
   void goToLogin() {
     if (!mounted) return;

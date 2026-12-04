@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/app_bootstrap.dart';
 import '../services/sign_in_result.dart';
+import '../widgets/featured_product_banner.dart';
 import '../widgets/my_app_bar.dart';
 
 // ============================================================
@@ -20,6 +21,8 @@ import '../widgets/my_app_bar.dart';
 
 import '../home_screen.dart' deferred as home_screen;
 import '../services/sign_in_flow.dart' deferred as sign_in_flow;
+import '../features/featured_product/featured_product_page.dart'
+    deferred as featured_product;
 import 'set_up_mshrf/setup_mshrf_screen.dart' deferred as setup_mshrf;
 
 class LoginScreen extends StatefulWidget {
@@ -83,6 +86,10 @@ class _LoginScreenState extends State<LoginScreen> {
         home_screen.loadLibrary().catchError((_) {});
 
         setup_mshrf.loadLibrary().catchError((_) {});
+
+        // صفحة «المنتج المميز» — تُنزَّل صامتًا أيضًا حتى يكون
+        // فتح العرض من بانر ما قبل الدخول فوريًا.
+        featured_product.loadLibrary().catchError((_) {});
 
         // Firestore + قراءة وثيقة المستخدم: أثقل جزء، يُنزَّل صامتًا
         // هنا حتى يكون الدخول فوريًا حين يضغط المستخدم الزر.
@@ -405,6 +412,35 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // ============================================================
+  // فتح «المنتج المميز» — Web Summit Qatar 2027
+  //
+  // العرض متاح **قبل** تسجيل الدخول: لا يحتاج حسابًا ولا
+  // Firebase، فهو صفحة تعريفية عامة. تُنزَّل المكتبة المؤجَّلة
+  // أولًا ثم تُفتح الصفحة، وزر الرجوع يعيد إلى شاشة الدخول.
+  // ============================================================
+
+  bool _openingFeaturedProduct = false;
+
+  Future<void> openFeaturedProduct() async {
+    if (_openingFeaturedProduct) return;
+    _openingFeaturedProduct = true;
+    try {
+      await featured_product.loadLibrary();
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => featured_product.FeaturedProductPage(),
+        ),
+      );
+    } catch (_) {
+      message('Could not open the featured product. Please try again.');
+    } finally {
+      _openingFeaturedProduct = false;
+    }
+  }
+
+  // ============================================================
   // الدخول بالحساب التجريبي
   // ============================================================
 
@@ -461,9 +497,16 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xffF5F9FF),
 
-        appBar: const MyAppBar(
+        appBar: MyAppBar(
           title: 'Sign In',
           icon: Icons.login,
+          actions: <Widget>[
+            IconButton(
+              tooltip: 'Featured Product — Web Summit Qatar 2027',
+              icon: const Icon(Icons.emoji_events),
+              onPressed: openFeaturedProduct,
+            ),
+          ],
         ),
 
         body: SafeArea(
@@ -484,7 +527,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   maxWidth: 500,
                 ),
 
-                child: Card(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // ======================================
+                    // العرض قبل الدخول — Web Summit Qatar 2027
+                    //
+                    // بانر «المنتج المميز» خارج نموذج الدخول وقبله،
+                    // فيراه الزائر دون حساب. لا يعتمد على Firebase.
+                    // ======================================
+
+                    FeaturedProductBanner(
+                      onTap: openFeaturedProduct,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Card(
                   elevation: 3,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -740,6 +800,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
+                ),
+                  ],
                 ),
               ),
             ),
